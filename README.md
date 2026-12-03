@@ -82,6 +82,12 @@ The `-d out` option is required because the Java source files belong to the `sim
 
 ## Usage
 
+### Try the browser simulator
+
+The browser version can be deployed as a static site on [Vercel](https://vercel.com/). Import this repository in Vercel and use the repository root as the project root; no build command or environment variables are required. The deployed page runs entirely in the browser and does not replace the Java desktop application.
+
+The web simulator supports the same assembly instructions and CPU model, including stepping, run/stop, breakpoints, registers, flags, and memory inspection. You can also load the built-in sample programs or open and download `.asm` files.
+
 ### Start the graphical interface
 
 ```bash

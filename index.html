@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore assembly language and CPU architecture with an interactive 16-bit CPU simulator."
+    />
+    <meta name="theme-color" content="#101820" />
+    <link rel="icon" href="data:," />
+    <title>16-bit CPU Simulator</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="16-bit CPU Simulator home">
+        <span class="brand-mark" aria-hidden="true">CPU</span>
+        <span>16-bit <span class="brand-muted">Simulator</span></span>
+      </a>
+      <a class="github-link" href="https://github.com/beAsfaw21/CPU-Stimulator" target="_blank" rel="noreferrer">
+        <span class="github-dot" aria-hidden="true"></span>
+        Source on GitHub
+        <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow"><span class="pulse"></span> INTERACTIVE CPU LAB</div>
+          <h1>See every instruction <span>come to life.</span></h1>
+          <p>Write assembly, step through a 16-bit processor, and watch registers and memory change in real time.</p>
+        </div>
+        <div class="architecture-chip">
+          <span class="chip-label">ARCHITECTURE</span>
+          <span class="chip-value">16-bit <i>·</i> little-endian</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="CPU simulator">
+        <div class="editor-panel panel">
+          <div class="panel-heading editor-heading">
+            <div class="heading-title"><span class="section-icon code-icon">&lt;/&gt;</span><div><h2>Program</h2><p>Assembly source</p></div></div>
+            <label class="sample-select">
+              <span class="sr-only">Load a sample program</span>
+              <select id="sample-select">
+                <option value="">Load sample…</option>
+                <option value="addition">Addition</option>
+                <option value="branching">Conditional branch</option>
+                <option value="fibonacci">Fibonacci</option>
+                <option value="memory">Memory</option>
+                <option value="subroutine">Subroutine</option>
+              </select>
+            </label>
+          </div>
+          <div class="editor-wrap">
+            <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
+            <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Assembly source code"></textarea>
+          </div>
+          <div class="editor-footer">
+            <span id="editor-info">Ready to assemble</span>
+            <div class="file-actions">
+              <label class="subtle-button" for="file-input">Open file</label>
+              <input id="file-input" type="file" accept=".asm,.txt,text/plain" hidden />
+              <button id="save-button" class="subtle-button" type="button">Download</button>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="run-button" class="button button-primary" type="button"><span aria-hidden="true">▶</span> Run</button>
+            <button id="step-button" class="button button-secondary" type="button"><span aria-hidden="true">▸</span> Step</button>
+            <button id="stop-button" class="button button-secondary" type="button" disabled><span aria-hidden="true">■</span> Stop</button>
+            <button id="reset-button" class="button button-quiet" type="button"><span aria-hidden="true">↺</span> Reset</button>
+            <div class="control-spacer"></div>
+            <label class="number-control"><span>Max steps</span><input id="max-steps" type="number" min="1" max="1000000" value="200000" /></label>
+            <label class="number-control breakpoint-control"><span>Breakpoint line</span><input id="breakpoint" type="number" min="0" value="0" /></label>
+          </div>
+        </div>
+
+        <aside class="state-column">
+          <section class="panel status-panel">
+            <div class="panel-heading compact-heading">
+              <div class="heading-title"><span class="section-icon status-icon">◉</span><div><h2>Execution</h2><p>Processor state</p></div></div>
+              <span id="state-badge" class="state-badge"><span></span> READY</span>
+            </div>
+            <div class="execution-grid">
+              <div class="metric"><span>PROGRAM COUNTER</span><strong id="pc-value">0000</strong><small>next instruction</small></div>
+              <div class="metric"><span>INSTRUCTIONS</span><strong id="instruction-count">0</strong><small>executed this run</small></div>
+            </div>
+            <div id="summary" class="summary" role="status" aria-live="polite">Load a sample or enter a program, then press Run or Step.</div>
+          </section>
+
+          <section class="panel registers-panel">
+            <div class="panel-heading compact-heading">
+              <div class="heading-title"><span class="section-icon register-icon">▦</span><div><h2>Registers</h2><p>16-bit values</p></div></div>
+              <span class="tiny-legend"><i></i> changed</span>
+            </div>
+            <div class="register-grid" id="registers" aria-live="polite"></div>
+            <div class="flags-row">
+              <span class="flags-label">ALU FLAGS</span>
+              <div class="flag-list" id="flags"></div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="panel memory-panel">
+          <div class="panel-heading memory-heading">
+            <div class="heading-title"><span class="section-icon memory-icon">▤</span><div><h2>Memory</h2><p>64 KiB address space <span class="memory-subtitle">· 60 KiB RAM + 4 KiB stack</span></p></div></div>
+            <div class="address-controls">
+              <label for="memory-address">START ADDRESS</label>
+              <div class="address-input"><span>0x</span><input id="memory-address" type="text" inputmode="text" value="0000" maxlength="4" aria-label="Memory start address in hexadecimal" /><button id="memory-go" type="button">Go</button></div>
+            </div>
+          </div>
+          <div class="memory-scroll">
+            <table class="memory-table">
+              <thead id="memory-head"></thead>
+              <tbody id="memory-body"></tbody>
+            </table>
+          </div>
+          <div class="memory-footer"><span>Words are displayed little-endian</span><span id="memory-range">Showing 0x0000–0x00FF</span></div>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>Built for learning computer architecture</span>
+        <span>Try <code>mov r0, #7</code> · <code>mov r1, #5</code> · <code>add r0, r1</code></span>
+      </footer>
+    </main>
+  </body>
+</html>
